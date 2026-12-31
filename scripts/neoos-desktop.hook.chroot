@@ -1,0 +1,33 @@
+#!/bin/sh
+set -eu
+
+# Enable the system-packaged Dash to Dock extension for new GNOME users.
+install -d /etc/dconf/profile /etc/dconf/db/local.d
+cat > /etc/dconf/profile/user <<'EOF'
+user-db:user
+system-db:local
+EOF
+
+cat > /etc/dconf/db/local.d/00-neoos <<'EOF'
+[org/gnome/shell]
+enabled-extensions=['dash-to-dock@micxgx.gmail.com']
+
+[org/gnome/shell/extensions/dash-to-dock]
+dock-position='BOTTOM'
+extend-height=false
+dock-fixed=false
+autohide=true
+intellihide=true
+transparency-mode='FIXED'
+background-opacity=0.22
+dash-max-icon-size=48
+show-trash=true
+show-mounts=false
+
+[org/gnome/desktop/background]
+picture-uri='file:///usr/share/backgrounds/neoos/neoos-gradient.svg'
+picture-uri-dark='file:///usr/share/backgrounds/neoos/neoos-gradient.svg'
+picture-options='zoom'
+EOF
+
+dconf update

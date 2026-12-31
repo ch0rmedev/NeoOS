@@ -1,0 +1,11 @@
+# Fedora package names, one per line
+gnome-tweaks
+gnome-extensions-app
+gnome-shell-extension-dash-to-dock
+gnome-shell-extension-appindicator
+firefox
+flatpak
+papirus-icon-theme
+gnome-terminal
+nautilus
+file-roller

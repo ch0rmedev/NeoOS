@@ -1,0 +1,39 @@
+name: Build NeoOS customization
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out NeoOS
+        uses: actions/checkout@v4
+      - name: Validate installer syntax
+        run: bash -n scripts/install.sh
+      - name: Validate manifest
+        run: test -s packages/packages.txt
+      - name: Assemble customization bundle
+        run: |
+          mkdir -p dist/neoos
+          cp -a README.md LICENSE scripts packages config branding dist/neoos/
+          cp scripts/install.sh dist/neoos/install.sh
+          chmod +x dist/neoos/install.sh
+          tar -C dist -czf "neoos-customization-${GITHUB_SHA::7}.tar.gz" neoos
+          sha256sum neoos-customization-*.tar.gz > neoos-customization.sha256
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: neoos-customization
+          path: |
+            neoos-customization-*.tar.gz
+            neoos-customization.sha256
+          if-no-files-found: error
+          retention-days: 30

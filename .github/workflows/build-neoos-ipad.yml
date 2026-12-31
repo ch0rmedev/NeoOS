@@ -59,7 +59,10 @@ jobs:
 
       - name: Add lightweight NeoOS desktop
         run: |
-          mkdir -p config/package-lists config/hooks/live config/includes.chroot/usr/share/backgrounds/neoos
+          mkdir -p config/package-lists config/hooks/live config/archives config/includes.chroot/usr/share/backgrounds/neoos
+          # Debian 13 renamed the security suite to trixie-security.
+          # Disable live-build\x27s legacy trixie/updates entry and add the current suite explicitly.
+          printf "%s\\n" "deb https://security.debian.org/debian-security trixie-security main contrib non-free non-free-firmware" > config/archives/neoos-security.list.chroot
           cp packages/neoos-ipad.list.chroot config/package-lists/neoos-ipad.list.chroot
           cp scripts/neoos-ipad-desktop.hook.chroot config/hooks/live/0100-neoos-ipad-desktop.hook.chroot
           chmod +x config/hooks/live/0100-neoos-ipad-desktop.hook.chroot

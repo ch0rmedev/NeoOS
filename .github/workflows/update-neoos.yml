@@ -1,0 +1,20 @@
+name: Check NeoOS manifest
+
+on:
+  schedule:
+    - cron: "23 8 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate installer and package manifest
+        run: |
+          bash -n scripts/install.sh
+          test -s packages/packages.txt
+          echo "Syntax validation passed; package availability must be checked on Fedora/Aurora."

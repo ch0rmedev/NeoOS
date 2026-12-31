@@ -1,0 +1,37 @@
+# NeoOS iPad / UTM SE edition: minimal Debian 13 ARM64 desktop
+# Keep recommends disabled in live-build to reduce the image footprint.
+linux-image-arm64
+live-boot
+systemd-sysv
+dbus
+dbus-x11
+xorg
+lightdm
+lightdm-gtk-greeter
+xfce4-session
+xfce4-panel
+xfwm4
+xfdesktop4
+xfce4-settings
+xfce4-terminal
+xfce4-appfinder
+thunar
+thunar-volman
+gvfs
+gvfs-backends
+udisks2
+xfce4-notifyd
+xfce4-power-manager
+network-manager
+network-manager-gnome
+firefox-esr
+flatpak
+plank
+papirus-icon-theme
+adwaita-gtk-theme
+fonts-cantarell
+fonts-noto-core
+sudo
+curl
+wget
+ca-certificates

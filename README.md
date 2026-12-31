@@ -1,25 +1,41 @@
 # NeoOS
 
-A macOS-inspired Linux desktop profile for the Apple MacBook Neo (A18 Pro).
+NeoOS is a macOS-inspired Debian GNU/Linux live system for standard 64-bit Intel/AMD PCs (x86_64).
 
-NeoOS is a customization layer for the Fedora GNOME installation supported by [Aurora Silicon](https://aurorasilicon.org/). It is designed for dual boot: keep macOS installed and use Aurora's supported installer and boot process.
+## What this build produces
 
-> Early development: this repository builds a desktop customization bundle, not a standalone bootable ISO or firmware image.
+The GitHub Actions workflow builds a real, bootable **hybrid ISO** using Debian Live (live-build). It is not a theme archive. The image includes a GNOME desktop, Firefox ESR, Flatpak, GNOME Tweaks, Papirus icons, and common desktop utilities.
 
-## Install
+This first x86_64 milestone is a live USB image. Boot it in a virtual machine or from USB to test hardware compatibility. It does not target Apple Silicon or the MacBook Neo, and it does not alter disks automatically.
 
-1. Back up macOS.
-2. Read Aurora's current [MacBook Neo device information](https://aurorasilicon.org/devices/) and installation instructions.
-3. Use Aurora's official installer to install Fedora GNOME alongside macOS. Do not repartition manually using this project.
-4. Download the `neoos-customization` artifact from GitHub Actions, extract it, and run `sudo ./install.sh`.
-5. Log out and back in. Use GNOME Extensions to enable optional extensions.
+## Build with GitHub Actions
 
-NeoOS does not modify partitions, install boot firmware, or change the Apple boot picker. Never flash a generic ARM64 ISO to this Mac.
+1. Open **Actions** in this repository.
+2. Select **Build NeoOS x86_64 ISO**.
+3. Select **Run workflow** on the main branch.
+4. Wait for the job to finish, then open its run page.
+5. Under **Artifacts**, download `neoos-live-amd64`.
+6. Extract the ZIP. The ISO and SHA-256 checksum are inside.
 
-## Build
+The workflow also runs on pushes to main that change the live-build configuration.
 
-GitHub Actions validates the scripts and packages a versioned customization archive. This is not a complete OS image. A genuine installer image requires an Aurora-supported image-building and signing pipeline; this project will not pretend a generic ISO is bootable.
+## Write the ISO to USB
+
+Use a USB imaging tool such as Balena Etcher. Select the extracted `.iso` file and the intended USB drive. Writing the image erases that USB drive. Boot the PC from the USB using its one-time boot menu.
+
+For VirtualBox, create a Linux 64-bit VM and attach the ISO as its optical disk.
+
+## Build details
+
+- Base: Debian 13 (trixie)
+- Architecture: amd64 (x86_64)
+- Desktop: GNOME
+- Image type: hybrid ISO (USB/optical boot)
+- Browser: Firefox ESR
+- Applications: Flatpak, GNOME Tweaks, file manager, terminal and system utilities
+
+The ISO is a genuine Debian Live image. A polished macOS-like dock, menu-bar layout, custom installer branding and visual assets are subsequent desktop-customization milestones; this workflow prioritizes producing a repeatable bootable image first.
 
 ## License
 
-MIT for original NeoOS scripts and configuration. Third-party packages and assets retain their own licenses.
+MIT for original NeoOS scripts and configuration. Debian and third-party packages retain their respective licenses.

@@ -1,0 +1,97 @@
+name: Build NeoOS iPad ARM64 ISO
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/neoos-ipad.list.chroot"
+      - "scripts/neoos-ipad-desktop.hook.chroot"
+      - "branding/**"
+      - ".github/workflows/build-neoos-ipad.yml"
+      - "README.md"
+  pull_request:
+    branches: [main]
+    paths:
+      - "packages/neoos-ipad.list.chroot"
+      - "scripts/neoos-ipad-desktop.hook.chroot"
+      - "branding/**"
+      - ".github/workflows/build-neoos-ipad.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neoos-ipad-arm64-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build lightweight Debian ARM64 live ISO
+    # Native ARM64 runner avoids cross-architecture chroot emulation.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    steps:
+      - name: Check out NeoOS
+        uses: actions/checkout@v4
+
+      - name: Confirm native ARM64 runner
+        run: |
+          test "$(dpkg --print-architecture)" = arm64
+          uname -m
+
+      - name: Install Debian Live build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends live-build debootstrap squashfs-tools xorriso
+
+      - name: Configure NeoOS ARM64 live image
+        run: |
+          lb config \
+            --mode debian \
+            --distribution trixie \
+            --architectures arm64 \
+            --binary-images iso-hybrid \
+            --archive-areas "main contrib non-free non-free-firmware" \
+            --debian-installer false \
+            --bootappend-live "boot=live components username=neoos hostname=neoos" \
+            --apt-recommends false
+
+      - name: Add lightweight NeoOS desktop
+        run: |
+          mkdir -p config/package-lists config/hooks/live config/includes.chroot/usr/share/backgrounds/neoos
+          cp packages/neoos-ipad.list.chroot config/package-lists/neoos-ipad.list.chroot
+          cp scripts/neoos-ipad-desktop.hook.chroot config/hooks/live/0100-neoos-ipad-desktop.hook.chroot
+          chmod +x config/hooks/live/0100-neoos-ipad-desktop.hook.chroot
+          cp branding/neoos-gradient.svg config/includes.chroot/usr/share/backgrounds/neoos/neoos-gradient.svg
+
+      - name: Build ARM64 ISO
+        run: |
+          set -o pipefail
+          sudo lb build 2>&1 | tee neoos-ipad-build.log
+          test -s live-image-arm64.hybrid.iso
+
+      - name: Rename and checksum image
+        run: |
+          mv live-image-arm64.hybrid.iso NeoOS-iPad-ARM64.iso
+          sha256sum NeoOS-iPad-ARM64.iso > NeoOS-iPad-ARM64.iso.sha256
+
+      - name: Upload bootable ARM64 ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: neoos-ipad-arm64
+          path: |
+            NeoOS-iPad-ARM64.iso
+            NeoOS-iPad-ARM64.iso.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: neoos-ipad-build-log
+          path: neoos-ipad-build.log
+          if-no-files-found: ignore
+          retention-days: 14

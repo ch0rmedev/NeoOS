@@ -1,39 +1,88 @@
-name: Build NeoOS customization
+name: Build NeoOS x86_64 ISO
 
 on:
   push:
     branches: [main]
+    paths:
+      - "config/**"
+      - "packages/**"
+      - "scripts/**"
+      - ".github/workflows/build-neoos.yml"
+      - "README.md"
   pull_request:
     branches: [main]
+    paths:
+      - "config/**"
+      - "packages/**"
+      - "scripts/**"
+      - ".github/workflows/build-neoos.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: neoos-iso-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
-    runs-on: ubuntu-latest
+    name: Build bootable Debian Live ISO
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
     steps:
       - name: Check out NeoOS
         uses: actions/checkout@v4
-      - name: Validate installer syntax
-        run: bash -n scripts/install.sh
-      - name: Validate manifest
-        run: test -s packages/packages.txt
-      - name: Assemble customization bundle
+
+      - name: Install Debian Live build tools
         run: |
-          mkdir -p dist/neoos
-          cp -a README.md LICENSE scripts packages config branding dist/neoos/
-          cp scripts/install.sh dist/neoos/install.sh
-          chmod +x dist/neoos/install.sh
-          tar -C dist -czf "neoos-customization-${GITHUB_SHA::7}.tar.gz" neoos
-          sha256sum neoos-customization-*.tar.gz > neoos-customization.sha256
-      - name: Upload artifacts
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends live-build debootstrap squashfs-tools xorriso
+
+      - name: Configure NeoOS live image
+        run: |
+          lb config \
+            --mode debian \
+            --distribution trixie \
+            --architectures amd64 \
+            --binary-images iso-hybrid \
+            --archive-areas "main contrib non-free non-free-firmware" \
+            --debian-installer live \
+            --bootappend-live "boot=live components username=neoos hostname=neoos" \
+            --apt-recommends true
+
+      - name: Add NeoOS package selection
+        run: |
+          mkdir -p config/package-lists
+          cp packages/neoos.list.chroot config/package-lists/neoos.list.chroot
+
+      - name: Build ISO
+        run: |
+          set -o pipefail
+          sudo lb build 2>&1 | tee neoos-build.log
+          test -s live-image-amd64.hybrid.iso
+
+      - name: Rename and checksum image
+        run: |
+          mv live-image-amd64.hybrid.iso NeoOS-amd64.iso
+          sha256sum NeoOS-amd64.iso > NeoOS-amd64.iso.sha256
+
+      - name: Upload bootable ISO
         uses: actions/upload-artifact@v4
         with:
-          name: neoos-customization
+          name: neoos-live-amd64
           path: |
-            neoos-customization-*.tar.gz
-            neoos-customization.sha256
+            NeoOS-amd64.iso
+            NeoOS-amd64.iso.sha256
           if-no-files-found: error
+          compression-level: 0
           retention-days: 30
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: neoos-build-log
+          path: neoos-build.log
+          if-no-files-found: ignore
+          retention-days: 14

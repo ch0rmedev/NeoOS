@@ -1,0 +1,22 @@
+# NeoOS desktop and live-system package set (Debian 13 / amd64)
+task-gnome-desktop
+gdm3
+gnome-shell
+gnome-terminal
+gnome-tweaks
+gnome-software
+nautilus
+firefox-esr
+flatpak
+xdg-desktop-portal
+xdg-desktop-portal-gnome
+network-manager-gnome
+papirus-icon-theme
+fonts-cantarell
+fonts-noto
+plymouth
+plymouth-themes
+sudo
+curl
+wget
+git

@@ -34,7 +34,7 @@ For VirtualBox, create a Linux 64-bit VM and attach the ISO as its optical disk.
 - Browser: Firefox ESR
 - Applications: Flatpak, GNOME Tweaks, file manager, terminal and system utilities
 
-The ISO is a genuine Debian Live image. A polished macOS-like dock, menu-bar layout, custom installer branding and visual assets are subsequent desktop-customization milestones; this workflow prioritizes producing a repeatable bootable image first.
+The live desktop includes a bottom Dash to Dock, translucent dock styling, and an original NeoOS gradient wallpaper. The GNOME top panel remains part of the desktop in this initial milestone; a dedicated macOS-style menu bar and full installer rebrand are planned follow-up work.
 
 ## License
 

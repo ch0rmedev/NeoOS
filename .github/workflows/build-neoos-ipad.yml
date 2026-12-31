@@ -28,7 +28,6 @@ concurrency:
 jobs:
   build:
     name: Build lightweight Debian ARM64 live ISO
-    # Native ARM64 runner avoids cross-architecture chroot emulation.
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 180
     steps:
@@ -53,6 +52,8 @@ jobs:
             --architectures arm64 \
             --binary-images iso-hybrid \
             --archive-areas "main contrib non-free non-free-firmware" \
+            --security false \
+            --updates true \
             --debian-installer false \
             --bootappend-live "boot=live components username=neoos hostname=neoos" \
             --apt-recommends false
@@ -60,9 +61,8 @@ jobs:
       - name: Add lightweight NeoOS desktop
         run: |
           mkdir -p config/package-lists config/hooks/live config/archives config/includes.chroot/usr/share/backgrounds/neoos
-          # Debian 13 renamed the security suite to trixie-security.
-          # Disable live-build\x27s legacy trixie/updates entry and add the current suite explicitly.
-          printf "%s\\n" "deb https://security.debian.org/debian-security trixie-security main contrib non-free non-free-firmware" > config/archives/neoos-security.list.chroot
+          # Debian 13 uses trixie-security, not the old trixie/updates suite.
+          printf '%s\\n' "deb https://security.debian.org/debian-security trixie-security main contrib non-free non-free-firmware" > config/archives/neoos-security.list.chroot
           cp packages/neoos-ipad.list.chroot config/package-lists/neoos-ipad.list.chroot
           cp scripts/neoos-ipad-desktop.hook.chroot config/hooks/live/0100-neoos-ipad-desktop.hook.chroot
           chmod +x config/hooks/live/0100-neoos-ipad-desktop.hook.chroot
